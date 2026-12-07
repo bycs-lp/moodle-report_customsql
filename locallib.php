@@ -1295,7 +1295,7 @@ function report_customsql_get_allowed_customdir_path(string $customdir): ?string
 }
 
 /**
- * Decode saved query parameters using the native PHP array unserializer.
+ * Decode saved query parameters stored as JSON or a serialized array.
  *
  * @param string|null $storedparams Stored query parameters.
  * @return array Decoded query parameters.
@@ -1304,6 +1304,11 @@ function report_customsql_get_allowed_customdir_path(string $customdir): ?string
 function report_customsql_decode_queryparams(?string $storedparams): array {
     if (empty($storedparams)) {
         return [];
+    }
+
+    $queryparams = json_decode($storedparams, true);
+    if (is_array($queryparams)) {
+        return $queryparams;
     }
 
     $queryparams = unserialize_array($storedparams);

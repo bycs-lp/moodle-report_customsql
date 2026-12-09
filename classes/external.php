@@ -14,18 +14,19 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-/**
- * Class of plugins external functions.
- *
- * @package   report_customsql
- * @copyright 2018 Andre Scherl, ISB Bayern
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- */
+namespace report_customsql\external;
+
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_multiple_structure;
+use core_external\external_value;
+use core_external\external_single_structure;
+use core_external\external_description;
+
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 
-require_once("$CFG->libdir/externallib.php");
 require_once("$CFG->dirroot/report/customsql/locallib.php");
 
 /**
@@ -35,13 +36,13 @@ require_once("$CFG->dirroot/report/customsql/locallib.php");
  * @copyright 2018 Andre Scherl, ISB Bayern
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class report_customsql_external extends core_external\external_api {
+class report_customsql_external extends external_api {
     /**
      * Describe the optional category filter for query discovery.
      *
      * @return external_function_parameters
      */
-    public static function get_queries_parameters() {
+    public static function get_queries_parameters(): external_function_parameters {
         return new external_function_parameters([
             'categoryids' => new external_multiple_structure(
                 new external_value(PARAM_INT, 'Category ID'),
@@ -58,7 +59,7 @@ class report_customsql_external extends core_external\external_api {
      * @param array $categoryids Optional category IDs to filter by.
      * @return array Query names and category Graphite paths.
      */
-    public static function get_queries($categoryids = []) {
+    public static function get_queries($categoryids = []): array {
         global $DB;
 
         $params = self::validate_parameters(self::get_queries_parameters(), ['categoryids' => $categoryids]);
@@ -106,7 +107,7 @@ class report_customsql_external extends core_external\external_api {
      *
      * @return external_multiple_structure
      */
-    public static function get_queries_returns() {
+    public static function get_queries_returns(): external_multiple_structure {
         return new external_multiple_structure(new external_single_structure([
             'displayname' => new external_value(PARAM_TEXT, 'Display name'),
             'graphitepath' => new external_value(PARAM_PATH, 'Graphite path for this category'),
@@ -118,7 +119,7 @@ class report_customsql_external extends core_external\external_api {
      *
      * @return external_function_parameters
      */
-    public static function get_query_result_parameters() {
+    public static function get_query_result_parameters(): external_function_parameters {
         return new external_function_parameters([
             'queryname' => new external_value(PARAM_TEXT, 'Name of the query.'),
         ]);
@@ -130,7 +131,7 @@ class report_customsql_external extends core_external\external_api {
      * @param string $queryname Name of the saved query.
      * @return array Column names and rows containing nullable string values.
      */
-    public static function get_query_result($queryname) {
+    public static function get_query_result($queryname): array {
         global $DB;
 
         $params = self::validate_parameters(self::get_query_result_parameters(), ['queryname' => $queryname]);
@@ -147,16 +148,7 @@ class report_customsql_external extends core_external\external_api {
             require_capability($report->capability, $context);
         }
 
-        $queryparams = [];
-        if (!empty($report->queryparams)) {
-            $queryparams = json_decode($report->queryparams, true);
-            if (!is_array($queryparams)) {
-                $queryparams = unserialize($report->queryparams, ['allowed_classes' => false]);
-            }
-            if (!is_array($queryparams)) {
-                throw new \invalid_parameter_exception('Invalid saved query parameters.');
-            }
-        }
+        $queryparams = report_customsql_decode_queryparams($report->queryparams);
 
         $sql = report_customsql_prepare_sql($report, time());
         $recordset = report_customsql_execute_query($sql, $queryparams, 0);
@@ -183,7 +175,7 @@ class report_customsql_external extends core_external\external_api {
      *
      * @return external_single_structure
      */
-    public static function get_query_result_returns() {
+    public static function get_query_result_returns(): external_single_structure {
         return new external_single_structure([
             'columns' => new external_multiple_structure(new external_value(PARAM_RAW, 'SQL column name.')),
             'rows' => new external_multiple_structure(new external_single_structure([
@@ -239,11 +231,7 @@ class report_customsql_external extends core_external\external_api {
         // Prepare and execute the query.
         $sql = report_customsql_prepare_sql($report, time());
         $sql = preg_replace('/\bprefix_(?=\w+)/i', $CFG->prefix, $sql);
-        $queryparams = !empty($report->queryparams) ? json_decode($report->queryparams, true) : [];
-        if (!is_array($queryparams)) {
-            // Fallback for legacy serialized data.
-            $queryparams = !empty($report->queryparams) ? unserialize($report->queryparams) : [];
-        }
+        $queryparams = report_customsql_decode_queryparams($report->queryparams);
         $querylimit  = !empty($report->querylimit) ? $report->querylimit : REPORT_CUSTOMSQL_MAX_RECORDS;
         $result = $DB->get_field_sql($sql, $queryparams);
 
@@ -256,7 +244,7 @@ class report_customsql_external extends core_external\external_api {
      * @return external_description
      * @since Moodle 2.9
      */
-    public static function get_simple_value_returns() {
+    public static function get_simple_value_returns(): external_value {
 
         return new external_value(PARAM_TEXT, 'Value parsed as text.');
     }

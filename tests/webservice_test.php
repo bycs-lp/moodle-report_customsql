@@ -24,9 +24,12 @@
 
 namespace report_customsql;
 
+use report_customsql\external\report_customsql_external;
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once(dirname(__FILE__) . '/../locallib.php');
+require_once(dirname(__FILE__) . '/../classes/external.php');
 
 /**
  * Unit tests for the webservice of the custom SQL report.
@@ -34,7 +37,7 @@ require_once(dirname(__FILE__) . '/../locallib.php');
  * @package report_customsql
  * @copyright 2018 Andre Scherl, ISB Bayern
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers \report_customsql_external
+ * @covers \report_customsql\external\report_customsql_external
  */
 final class webservice_test extends \advanced_testcase {
     /**
@@ -57,21 +60,21 @@ final class webservice_test extends \advanced_testcase {
         set_config('customsqlgraphitepath_' . $allowedid, 'mebis.lern.count.', 'report_customsql');
 
         $expected = [['displayname' => 'Allowed query', 'graphitepath' => 'mebis.lern.count.']];
-        $result = \report_customsql_external::get_queries();
-        $this->assertSame($expected, \report_customsql_external::clean_returnvalue(
-            \report_customsql_external::get_queries_returns(),
+        $result = report_customsql_external::get_queries();
+        $this->assertSame($expected, report_customsql_external::clean_returnvalue(
+            report_customsql_external::get_queries_returns(),
             $result
         ));
-        $this->assertSame($expected, \report_customsql_external::get_queries([$allowedid, $blockedid]));
-        $this->assertSame([], \report_customsql_external::get_queries([$blockedid]));
-        $this->assertSame([], \report_customsql_external::get_queries([999999]));
+        $this->assertSame($expected, report_customsql_external::get_queries([$allowedid, $blockedid]));
+        $this->assertSame([], report_customsql_external::get_queries([$blockedid]));
+        $this->assertSame([], report_customsql_external::get_queries([999999]));
         unset_config('customsqlgraphitepath_' . $allowedid, 'report_customsql');
         $this->assertSame(
             [['displayname' => 'Allowed query', 'graphitepath' => '']],
-            \report_customsql_external::get_queries([$allowedid])
+            report_customsql_external::get_queries([$allowedid])
         );
         set_config('customsqlcategories', '', 'report_customsql');
-        $this->assertSame([], \report_customsql_external::get_queries());
+        $this->assertSame([], report_customsql_external::get_queries());
     }
 
     /**
@@ -83,7 +86,7 @@ final class webservice_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setUser($this->getDataGenerator()->create_user());
         $this->expectException(\required_capability_exception::class);
-        \report_customsql_external::get_queries();
+        report_customsql_external::get_queries();
     }
 
     /**
@@ -99,7 +102,7 @@ final class webservice_test extends \advanced_testcase {
         assign_capability('report/customsql:usecustomsql', CAP_ALLOW, $roleid, $context->id);
         role_assign($roleid, $user->id, $context->id);
         $this->setUser($user);
-        $this->assertSame([], \report_customsql_external::get_queries());
+        $this->assertSame([], report_customsql_external::get_queries());
     }
 
     /**
@@ -111,7 +114,7 @@ final class webservice_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $this->expectException(\invalid_parameter_exception::class);
-        \report_customsql_external::get_queries(['invalid']);
+        report_customsql_external::get_queries(['invalid']);
     }
 
     /**
@@ -134,9 +137,9 @@ final class webservice_test extends \advanced_testcase {
         ]);
         set_config('customsqlcategories', '1', 'report_customsql');
 
-        $result = \report_customsql_external::get_query_result('number_of_custom_sql_queries');
-        $cleaned = \report_customsql_external::clean_returnvalue(
-            \report_customsql_external::get_query_result_returns(),
+        $result = report_customsql_external::get_query_result('number_of_custom_sql_queries');
+        $cleaned = report_customsql_external::clean_returnvalue(
+            report_customsql_external::get_query_result_returns(),
             $result
         );
         $this->assertSame([
@@ -167,7 +170,7 @@ final class webservice_test extends \advanced_testcase {
         set_config('customsqlcategories', '1', 'report_customsql');
         $this->assertSame(
             ['columns' => [], 'rows' => []],
-            \report_customsql_external::get_query_result('number_of_custom_sql_queries')
+            report_customsql_external::get_query_result('number_of_custom_sql_queries')
         );
     }
 
@@ -181,7 +184,7 @@ final class webservice_test extends \advanced_testcase {
         $this->setAdminUser();
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('invalidreportid', 'report_customsql'));
-        \report_customsql_external::get_query_result('missing');
+        report_customsql_external::get_query_result('missing');
     }
 
     /**
@@ -196,7 +199,7 @@ final class webservice_test extends \advanced_testcase {
         set_config('customsqlcategories', '2', 'report_customsql');
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('invalidreportid', 'report_customsql'));
-        \report_customsql_external::get_query_result('number_of_custom_sql_queries');
+        report_customsql_external::get_query_result('number_of_custom_sql_queries');
     }
 
     /**
@@ -208,7 +211,7 @@ final class webservice_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setUser($this->getDataGenerator()->create_user());
         $this->expectException(\required_capability_exception::class);
-        \report_customsql_external::get_query_result('missing');
+        report_customsql_external::get_query_result('missing');
     }
 
     /**
@@ -230,7 +233,7 @@ final class webservice_test extends \advanced_testcase {
         set_config('customsqlcategories', '1', 'report_customsql');
         $this->setUser($user);
         $this->expectException(\required_capability_exception::class);
-        \report_customsql_external::get_query_result('number_of_custom_sql_queries');
+        report_customsql_external::get_query_result('number_of_custom_sql_queries');
     }
 
     /**
@@ -246,7 +249,7 @@ final class webservice_test extends \advanced_testcase {
         $description = 'Count queries with exactly this name. Should be one.';
 
         $this->create_a_database_row($displayname, $description);
-        $result = \report_customsql_external::get_simple_value($displayname);
+        $result = report_customsql_external::get_simple_value($displayname);
 
         $this->assertEquals("1", $result);
     }

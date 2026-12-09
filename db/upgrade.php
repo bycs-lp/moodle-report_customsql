@@ -340,5 +340,13 @@ function xmldb_report_customsql_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2025101800, 'report', 'customsql');
     }
 
+    if ($oldversion < 2026120900) {
+        if (get_config('report_customsql', 'customsqlcategories') === false) {
+            set_config('customsqlcategories', '', 'report_customsql');
+        }
+
+        upgrade_plugin_savepoint(true, 2026120900, 'report', 'customsql');
+    }
+
     return true;
 }

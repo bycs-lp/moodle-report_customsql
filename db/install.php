@@ -37,5 +37,7 @@ function xmldb_report_customsql_install() {
         $DB->insert_record('report_customsql_categories', $category);
     }
 
+    set_config('customsqlcategories', '', 'report_customsql');
+
     return true;
 }

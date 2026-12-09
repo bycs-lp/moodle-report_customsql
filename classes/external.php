@@ -21,6 +21,7 @@
  * @copyright 2018 Andre Scherl, ISB Bayern
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
@@ -147,16 +148,7 @@ class report_customsql_external extends core_external\external_api {
             require_capability($report->capability, $context);
         }
 
-        $queryparams = [];
-        if (!empty($report->queryparams)) {
-            $queryparams = json_decode($report->queryparams, true);
-            if (!is_array($queryparams)) {
-                $queryparams = unserialize($report->queryparams, ['allowed_classes' => false]);
-            }
-            if (!is_array($queryparams)) {
-                throw new \invalid_parameter_exception('Invalid saved query parameters.');
-            }
-        }
+        $queryparams = report_customsql_decode_queryparams($report->queryparams);
 
         $sql = report_customsql_prepare_sql($report, time());
         $recordset = report_customsql_execute_query($sql, $queryparams, 0);
@@ -239,11 +231,7 @@ class report_customsql_external extends core_external\external_api {
         // Prepare and execute the query.
         $sql = report_customsql_prepare_sql($report, time());
         $sql = preg_replace('/\bprefix_(?=\w+)/i', $CFG->prefix, $sql);
-        $queryparams = !empty($report->queryparams) ? json_decode($report->queryparams, true) : [];
-        if (!is_array($queryparams)) {
-            // Fallback for legacy serialized data.
-            $queryparams = !empty($report->queryparams) ? unserialize($report->queryparams) : [];
-        }
+        $queryparams = report_customsql_decode_queryparams($report->queryparams);
         $querylimit  = !empty($report->querylimit) ? $report->querylimit : REPORT_CUSTOMSQL_MAX_RECORDS;
         $result = $DB->get_field_sql($sql, $queryparams);
 

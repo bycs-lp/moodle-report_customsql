@@ -135,7 +135,7 @@ function report_customsql_generate_csv($report, $timenow, $returnheaderwhenempty
 
     $sql = report_customsql_prepare_sql($report, $timenow);
 
-    $queryparams = !empty($report->queryparams) ? unserialize($report->queryparams) : [];
+    $queryparams = report_customsql_decode_queryparams($report->queryparams);
     $querylimit  = $report->querylimit ?? get_config('report_customsql', 'querylimitdefault');
     if ($returnheaderwhenempty) {
         // We want the export to always generate a CSV file so we modify the query slightly
@@ -212,7 +212,8 @@ function report_customsql_generate_csv($report, $timenow, $returnheaderwhenempty
                     report_customsql_copy_csv_to_customdir($report, $timenow, $csvfilename);
                 }
             }
-        } else { // If there is no data.
+        } else {
+            // If there is no data.
             if (!empty($report->emailto)) {
                 report_customsql_email_report($report);
             }
@@ -1291,4 +1292,29 @@ function report_customsql_resolve_customdir_path(string $customdir): array {
 function report_customsql_get_allowed_customdir_path(string $customdir): ?string {
     $resolution = report_customsql_resolve_customdir_path($customdir);
     return $resolution['status'] === 'valid' ? $resolution['path'] : null;
+}
+
+/**
+ * Decode saved query parameters stored as JSON or a serialized array.
+ *
+ * @param string|null $storedparams Stored query parameters.
+ * @return array Decoded query parameters.
+ * @throws \invalid_parameter_exception If the stored parameters are invalid.
+ */
+function report_customsql_decode_queryparams(?string $storedparams): array {
+    if (empty($storedparams)) {
+        return [];
+    }
+
+    $queryparams = json_decode($storedparams, true);
+    if (is_array($queryparams)) {
+        return $queryparams;
+    }
+
+    $queryparams = unserialize_array($storedparams);
+    if ($queryparams === false) {
+        throw new \invalid_parameter_exception('Invalid saved query parameters.');
+    }
+
+    return $queryparams;
 }

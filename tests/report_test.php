@@ -783,4 +783,26 @@ final class report_test extends \advanced_testcase {
 
         $this->assertSame([], glob($customroot . DIRECTORY_SEPARATOR . '*.csv'));
     }
+
+    /**
+     * Saved query parameters are safely decoded.
+     *
+     * @covers ::report_customsql_decode_queryparams
+     */
+    public function test_queryparams_decoding(): void {
+        $legacy = 'a:4:{s:5:"plain";s:5:"value";s:4:"zero";s:1:"0";s:9:"timestamp";i:123;s:8:"nullable";N;}';
+        $expected = ['plain' => 'value', 'zero' => '0', 'timestamp' => 123, 'nullable' => null];
+
+        $this->assertSame($expected, report_customsql_decode_queryparams($legacy));
+    }
+
+    /**
+     * Legacy query parameter values are parsed as scalars only.
+     *
+     * @covers ::report_customsql_decode_queryparams
+     */
+    public function test_queryparams_reject_invalid_legacy_data(): void {
+        $this->expectException(\invalid_parameter_exception::class);
+        report_customsql_decode_queryparams('O:8:"stdClass":0:{}');
+    }
 }

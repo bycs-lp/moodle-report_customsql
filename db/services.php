@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $functions = [
     'report_customsql_get_queries' => [
-        'classname' => 'report_customsql_external',
+        'classname' => 'report_customsql\external\report_customsql_external',
         'methodname' => 'get_queries',
         'classpath' => 'report/customsql/classes/external.php',
         'description' => 'Get CustomSQL queries from allowed categories.',
@@ -35,7 +35,7 @@ $functions = [
         'ajax' => false,
     ],
     'report_customsql_get_query_result' => [
-        'classname' => 'report_customsql_external',
+        'classname' => 'report_customsql\external\report_customsql_external',
         'methodname' => 'get_query_result',
         'classpath' => 'report/customsql/classes/external.php',
         'description' => 'Execute a predefined query from an allowed category and return all result rows.',
@@ -53,7 +53,7 @@ $functions = [
         'ajax' => true,
     ],
     'report_customsql_get_simple_value' => [
-        'classname'   => 'report_customsql_external',
+        'classname'   => 'report_customsql\external\report_customsql_external',
         'methodname'  => 'get_simple_value',
         'classpath'   => 'report/customsql/classes/external.php',
         'description' => 'Execute a predefined query of the customsql report to get a simple value.',

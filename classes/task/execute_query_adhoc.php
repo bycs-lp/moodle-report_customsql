@@ -261,7 +261,7 @@ class execute_query_adhoc extends adhoc_task {
             if ($singlerow) {
                 report_customsql_write_csv_row($handle, $data);
             } else {
-                fputcsv($handle, $data);
+                fputcsv($handle, $data, ',', '"', '\\');
             }
             $rowcount++;
         }
@@ -290,9 +290,9 @@ class execute_query_adhoc extends adhoc_task {
         if (!$existing) {
             $tempfile = make_temp_directory('report_customsql') . '/' . uniqid('err_', true) . '.csv';
             if ($h = fopen($tempfile, 'w')) {
-                fputcsv($h, ['error']);
+                fputcsv($h, ['error'], ',', '"', '\\');
                 $msg = clean_param(\core_text::substr($exception->getMessage(), 0, 1000), PARAM_TEXT);
-                fputcsv($h, [$msg]);
+                fputcsv($h, [$msg], ',', '"', '\\');
                 fclose($h);
                 $filerecord = [
                     'contextid' => $context->id,

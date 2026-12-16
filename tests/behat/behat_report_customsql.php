@@ -129,7 +129,7 @@ class behat_report_customsql extends behat_base {
         // Runnable.
         if (
             isset($report['runable']) &&
-                !in_array($report['runable'], report_customsql_runable_options())
+                !array_key_exists($report['runable'], report_customsql_runable_options())
         ) {
             throw new Exception('Invalid runable value ' . $report['runable'] . '.');
         } else if (!isset($report['runable'])) {
